@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Signal · Provider performance</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/dashboard.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 32 32" fill="none">
+            <path
+              d="M4 22V13M12 28V4M20 22V10M28 18V14"
+              stroke="currentColor"
+              stroke-width="5"
+              stroke-linecap="round"
+            /></svg
+          >Signal
+        </div>
+        <span class="subtitle">Quote operations</span>
+        <span class="demo">Synthetic replay</span>
+        <button id="download" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Export CSV
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="context">
+        <div>
+          <h1>Provider performance</h1>
+          <p id="period">Loading fixed telemetry…</p>
+        </div>
+        <div class="filters">
+          <select id="provider" aria-label="Filter by provider">
+            <option value="all">All providers</option>
+          </select>
+          <div id="ranges" class="segments" aria-label="Time window" role="group">
+            <button data-hours="3">3h</button><button data-hours="6" aria-pressed="true">6h</button
+            ><button data-hours="24">24h</button>
+          </div>
+        </div>
+      </div>
+      <div role="alert" id="error" hidden>
+        Couldn’t load the selected data. <button id="retry">Retry</button>
+      </div>
+      <noscript>Enable JavaScript to interact with the replay.</noscript>
+      <div id="report" hidden>
+        <section
+          class="metrics"
+          aria-label="Summary compared with the previous window"
+          id="metrics"
+        ></section>
+        <div class="analysis">
+          <section class="card plot">
+            <div class="title">
+              <h2>Trend</h2>
+              <div id="series" class="segments" role="group" aria-label="Trend metric">
+                <button data-key="p95" aria-pressed="true">P95 latency</button>
+                <button data-key="failureRate">Failures</button>
+                <button data-key="declineRate">Declines</button>
+              </div>
+            </div>
+            <div id="readout" aria-live="polite"></div>
+            <div
+              id="chart"
+              role="slider"
+              tabindex="0"
+              aria-label="Explore time buckets with arrow keys"
+              aria-valuemin="1"
+            >
+              <svg id="trend" aria-hidden="true"></svg>
+            </div>
+            <div class="hint"><span id="interval"></span><span>Point or use ← → to inspect</span></div>
+          </section>
+          <section class="card mix">
+            <div class="title">
+              <h2>Unquoted attempts</h2>
+              <span id="unquoted"></span>
+            </div>
+            <div id="breakdown"></div>
+          </section>
+        </div>
+        <section class="card compare">
+          <div class="title">
+            <h2>Provider comparison</h2>
+            <button id="reset">Show all</button>
+          </div>
+          <p>Choose a name to isolate its trend. The table always shows the full network.</p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Provider comparison table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col"><button data-sort="name">Provider</button></th>
+                  <th scope="col"><button data-sort="total">Attempts</button></th>
+                  <th scope="col"><button data-sort="availability">Availability</button></th>
+                  <th scope="col"><button data-sort="p95">P95 latency</button></th>
+                  <th scope="col"><button data-sort="failed">Failures</button></th>
+                  <th scope="col"><button data-sort="declineRate">Decline rate</button></th>
+                  <th scope="col"><button data-sort="quoted">Quotes</button></th>
+                </tr>
+              </thead>
+              <tbody id="ranking"></tbody>
+            </table>
+          </div>
+        </section>
+        <details>
+          <summary>What do the numbers mean?</summary>
+          <p>
+            An attempt yields one quote, one valid business decline or one technical failure. Availability
+            counts quotes and valid declines over all attempts. The decline rate uses valid responses
+            only. The failure trend divides technical failures by all attempts.
+          </p>
+          <p>
+            P95 is the nearest-rank 95th percentile across every attempt, including 3,000 ms timeouts.
+            Each comparison uses the immediately preceding window of the same length. “pp” means
+            percentage points. Blank values mean no observations.
+          </p>
+          <p>
+            Fictional incidents occur in this replay. Times are UTC. No live network monitoring or
+            personal data is involved.
+          </p>
+        </details>
+      </div>
+    </main>
+  </body>
+</html>
